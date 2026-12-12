@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* Luôn giao diện sáng, không theo dark mode của máy. */
+:root {
+  color-scheme: light;
+  --background: #fffbf2;
+  --foreground: #1f1a14;
+  --card: #ffffff;
+  --muted: #6b6257;
+  --line: #eadfcb;
+  --brand: #d97706;
+  --brand-ink: #ffffff;
+  --brand-soft: #fef3c7;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, monospace;
+
+  --animate-slide-in: slide-in 0.22s ease-out both;
+  --animate-slide-out: slide-out 0.18s ease-in both;
+  --animate-slide-in-left: slide-in-left 0.2s ease-out both;
+  --animate-fade-in: fade-in 0.2s ease-out both;
+  --animate-fade-out: fade-out 0.18s ease-in both;
+
+  @keyframes slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+  @keyframes slide-out { from { transform: translateX(0); } to { transform: translateX(100%); } }
+  @keyframes slide-in-left { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+}
+
+/* Chữ gốc to hơn cho điện thoại: 1rem = 18px. */
+html {
+  font-size: 18px;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* Ô nhập >= 16px để iOS không tự phóng to khi chạm. */
+input,
+select,
+textarea {
+  font-size: 1rem;
+}
