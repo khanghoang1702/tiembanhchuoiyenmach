@@ -4,10 +4,12 @@
 
 -- orderCode gửi payOS: bắt đầu từ giây Unix lúc chạy migration để không trùng mã đã dùng trước đó
 -- trên cùng tài khoản payOS (vd lúc thử nghiệm).
-create sequence payos_order_code_seq;
-select setval('payos_order_code_seq', extract(epoch from now())::bigint);
+-- File này chạy lại được nhiều lần (if not exists / or replace) nếu lần trước lỗi giữa chừng.
+create sequence if not exists payos_order_code_seq;
+select setval('payos_order_code_seq',
+  greatest(extract(epoch from now())::bigint, (select last_value from payos_order_code_seq)));
 
-create table payment_links (
+create table if not exists payment_links (
   id uuid primary key default gen_random_uuid(),
   order_id uuid not null references orders (id) on delete cascade,
   order_code bigint not null unique default nextval('payos_order_code_seq'),
@@ -25,25 +27,26 @@ create table payment_links (
   error text,
   created_at timestamptz not null default now()
 );
-create index payment_links_order_idx on payment_links (order_id, created_at desc);
+create index if not exists payment_links_order_idx on payment_links (order_id, created_at desc);
 
 alter table payment_links enable row level security;
+drop policy if exists admin_all on payment_links;
 create policy admin_all on payment_links for all to authenticated using (is_admin()) with check (is_admin());
 grant select, insert, update, delete on payment_links to authenticated;
 grant usage, select on sequence payos_order_code_seq to authenticated;
 
 -- Liên kết khoản tiền với mã QR nhận được nó (null: nhận tay hoặc tiền mặt).
-alter table payments add column payment_link_id uuid references payment_links (id);
+alter table payments add column if not exists payment_link_id uuid references payment_links (id);
 -- Sự kiện webhook không khớp đơn nào thì vẫn lưu để xem ở trang Thanh toán.
-alter table payment_events add column order_id uuid references orders (id);
-alter table payment_events add column result text;
+alter table payment_events add column if not exists order_id uuid references orders (id);
+alter table payment_events add column if not exists result text;
 
 -- Thời hạn mã QR (phút). payOS không ghi rõ mặc định nên app tự đặt expiredAt.
 insert into app_settings (key, value) values ('payos_link_minutes', '1440') on conflict (key) do nothing;
 
 -- Bắt đầu tạo mã QR cho phần còn nợ của đơn: kiểm tra đơn, thay mã đang chờ, giữ chỗ orderCode.
 -- Trả về dòng payment_links ở trạng thái CREATING; Server Action gọi payOS rồi save_payment_link.
-create function start_payment_link(p_order uuid)
+create or replace function start_payment_link(p_order uuid)
 returns table (link_id uuid, order_code bigint, amount bigint, description text, expires_at timestamptz, replaced bigint[])
 language plpgsql as $$
 declare
@@ -79,7 +82,7 @@ begin
 end $$;
 
 -- Lưu kết quả payOS trả về (hoặc lỗi) cho dòng vừa giữ chỗ.
-create function save_payment_link(p_link uuid, p jsonb) returns void
+create or replace function save_payment_link(p_link uuid, p jsonb) returns void
 language plpgsql as $$
 begin
   if p ? 'error' then
@@ -104,7 +107,7 @@ end $$;
 -- Chặn trùng bằng unique (provider, external_id). Cộng tiền vào đơn; đủ thì đánh dấu đã thu.
 -- Đơn đã hủy mà vẫn nhận tiền: ghi tiền và đánh dấu cần hoàn.
 -- Trả về: duplicate | unmatched | paid | partial | refund_needed.
-create function apply_bank_payment(
+create or replace function apply_bank_payment(
   p_order_code bigint, p_amount bigint, p_reference text, p_paid_at timestamptz, p_raw jsonb
 ) returns text
 language plpgsql as $$
@@ -176,7 +179,9 @@ grant execute on function cancel_pending_links(uuid) to authenticated;
 -- Realtime: app nghe bảng payments để báo "đã nhận tiền" (RLS vẫn áp dụng cho người nghe).
 do $$
 begin
-  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables
+                     where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'payments') then
     alter publication supabase_realtime add table payments;
   end if;
 end $$;
