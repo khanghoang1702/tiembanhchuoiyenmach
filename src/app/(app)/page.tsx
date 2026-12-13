@@ -5,6 +5,7 @@ import { formatDateTimeVN, formatPlainDate, formatQty, formatVnd, todayVN } from
 import { ORDER_SELECT, vnDayRange, type OrderRow } from "@/lib/orders";
 import { createClient } from "@/lib/supabase/server";
 import type { IngredientStock } from "@/lib/types";
+import { HELP } from "@/components/help";
 
 async function Today() {
   const supabase = await createClient();
@@ -90,7 +91,7 @@ async function Today() {
 export default function Home() {
   return (
     <section>
-      <PageHeader title="Hôm nay" action={<LinkButton href="/sell">+ Bán</LinkButton>} />
+      <PageHeader title="Hôm nay" help={HELP.home} action={<LinkButton href="/sell">+ Bán</LinkButton>} />
       <Suspense fallback={<Skeleton rows={4} />}>
         <Today />
       </Suspense>

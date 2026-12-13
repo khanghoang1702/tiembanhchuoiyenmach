@@ -7,6 +7,7 @@ import { Badge, CARD, Empty, ErrorBox, NUM, PageHeader, Skeleton, Stat, TABLE, T
 import { formatDateTimeVN, formatDateVN, formatQty, formatUnitCost, formatVnd } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { KIND_LABEL, type IngredientStock } from "@/lib/types";
+import { HELP } from "@/components/help";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 type StockRow = IngredientStock & { stock_value: number };
@@ -184,7 +185,7 @@ async function StockDrawer({ searchParams }: { searchParams: SP }) {
 export default function StockPage({ searchParams }: PageProps<"/stock">) {
   return (
     <section>
-      <PageHeader title="Kho" subtitle="Tồn kho theo lô FIFO. Bấm một dòng để xem lô và biến động." />
+      <PageHeader title="Kho" subtitle="Còn bao nhiêu hàng. Bấm một dòng để xem chi tiết." help={HELP.stock} />
       <Suspense fallback={<Skeleton rows={6} />}>
         <StockOverview searchParams={searchParams} />
       </Suspense>

@@ -18,11 +18,24 @@ export const TH = "whitespace-nowrap border-b border-line bg-brand-soft/40 px-4 
 export const TD = "border-b border-line px-4 py-3 align-middle";
 export const NUM = "text-right tabular-nums whitespace-nowrap";
 
-export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
+export function PageHeader({
+  title,
+  subtitle,
+  action,
+  help,
+}: {
+  title: string;
+  subtitle?: string;
+  action?: React.ReactNode;
+  help?: React.ReactNode;
+}) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold md:text-3xl">{title}</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-bold md:text-3xl">
+          {title}
+          {help && <HelpButton title={title}>{help}</HelpButton>}
+        </h1>
         {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
       </div>
       {action}
@@ -82,4 +95,40 @@ export function Stat({ label, value, tone }: { label: string; value: React.React
 export function param(sp: Record<string, string | string[] | undefined>, key: string): string {
   const v = sp[key];
   return typeof v === "string" ? v : "";
+}
+
+// Nút "?" mở hộp hướng dẫn. Dùng popover của trình duyệt: bấm ra ngoài hoặc Esc để đóng, chạy cả trên điện thoại.
+export function HelpButton({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <>
+      <button
+        type="button"
+        popoverTarget="page-help"
+        aria-label={`Hướng dẫn: ${title}`}
+        title="Hướng dẫn"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-card text-base font-bold text-muted hover:bg-brand-soft hover:text-foreground"
+      >
+        ?
+      </button>
+      <div
+        id="page-help"
+        popover="auto"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-card p-5 text-base font-normal text-foreground shadow-xl backdrop:bg-black/20"
+      >
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <p className="text-lg font-bold">Hướng dẫn: {title}</p>
+          <button
+            type="button"
+            popoverTarget="page-help"
+            popoverTargetAction="hide"
+            aria-label="Đóng hướng dẫn"
+            className="h-10 w-10 rounded-xl text-xl hover:bg-brand-soft"
+          >
+            ✕
+          </button>
+        </div>
+        <div className="leading-relaxed">{children}</div>
+      </div>
+    </>
+  );
 }

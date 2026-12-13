@@ -3,6 +3,7 @@ import { RowLink } from "@/components/row-link";
 import { Badge, Empty, ErrorBox, NUM, PageHeader, Skeleton, Stat, TABLE, TABLE_WRAP, TD, TH } from "@/components/ui";
 import { formatDateTimeVN, formatVnd } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { HELP } from "@/components/help";
 
 type PaymentRow = { id: string; method: "bank" | "cash"; amount: number; paid_at: string; payment_link_id: string | null; orders: { id: string; code: number } | null };
 type EventRow = { id: string; order_code: number | null; amount: number; paid_at: string | null; external_id: string; result: string | null };
@@ -105,7 +106,7 @@ async function Payments() {
 export default function PaymentsPage() {
   return (
     <section>
-      <PageHeader title="Thanh toán" subtitle="Tiền vào, đơn chờ chuyển khoản, đơn cần hoàn tiền." />
+      <PageHeader title="Thanh toán" subtitle="Tiền vào, đơn chờ chuyển khoản, đơn cần hoàn tiền." help={HELP.payments} />
       <Suspense fallback={<Skeleton rows={6} />}>
         <Payments />
       </Suspense>

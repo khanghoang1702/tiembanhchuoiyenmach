@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { KIND_LABEL, type Batch, type Ingredient, type IngredientStock } from "@/lib/types";
 import { createIngredient, updateIngredient } from "./actions";
 import { IngredientFields } from "./fields";
+import { HELP } from "@/components/help";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
@@ -145,6 +146,7 @@ export default function IngredientsPage({ searchParams }: PageProps<"/ingredient
       <PageHeader
         title="Nguyên liệu"
         subtitle="Nguyên liệu và bao bì. Bấm một dòng để sửa."
+        help={HELP.ingredients}
         action={<LinkButton href="/ingredients?new=1">+ Thêm nguyên liệu</LinkButton>}
       />
       <Suspense fallback={<Skeleton rows={6} />}>

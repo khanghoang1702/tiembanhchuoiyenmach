@@ -13,6 +13,7 @@ import { KIND_TEXT, ORDER_SELECT, itemsSummary, statusOf, vnDayRange, type Order
 import { createClient } from "@/lib/supabase/server";
 import { cancelOrder, markPaid, newPaymentLink, recheckPayment } from "./actions";
 import { PaymentPanel, type LinkView } from "./payment-panel";
+import { HELP } from "@/components/help";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
@@ -248,7 +249,7 @@ async function OrderDrawer({ searchParams }: { searchParams: SP }) {
 export default function OrdersPage({ searchParams }: PageProps<"/orders">) {
   return (
     <section>
-      <PageHeader title="Đơn" subtitle="Bấm một đơn để xem chi tiết, hủy hoặc ghi nhận tiền." action={<LinkButton href="/sell">+ Bán</LinkButton>} />
+      <PageHeader title="Đơn" subtitle="Bấm một đơn để xem chi tiết, hủy hoặc ghi nhận tiền." help={HELP.orders} action={<LinkButton href="/sell">+ Bán</LinkButton>} />
       <Suspense fallback={<Skeleton rows={6} />}>
         <OrderTable searchParams={searchParams} />
       </Suspense>
