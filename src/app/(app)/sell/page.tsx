@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Product, RecipeLine, RecipeVersion } from "@/lib/types";
 import { totals } from "../recipes/breakdown";
 import { SellForm, type SellConfig, type SellProduct } from "./sell-form";
+import { HELP } from "@/components/help";
 
 function setting(rows: { key: string; value: unknown }[], key: string) {
   return rows.find((r) => r.key === key)?.value ?? null;
@@ -61,7 +62,7 @@ async function Sell() {
 export default function SellPage() {
   return (
     <section>
-      <PageHeader title="Bán" subtitle="Chọn số ổ, ship, cách trả tiền rồi chốt đơn." />
+      <PageHeader title="Bán" subtitle="Chọn số ổ, ship, cách trả tiền rồi chốt đơn." help={HELP.sell} />
       <Suspense fallback={<Skeleton rows={6} />}>
         <Sell />
       </Suspense>

@@ -46,7 +46,7 @@ export function Breakdown({ lines }: { lines: RecipeLine[] }) {
           </li>
         ))}
       </ul>
-      <p className="text-sm text-muted">Giá vốn tính theo lô FIFO đang có trong kho; đơn bán sẽ chốt giá thật lúc bán.</p>
+      <p className="text-sm text-muted">Giá vốn tính theo hàng đang có trong kho; đơn bán sẽ chốt giá thật lúc bán.</p>
     </div>
   );
 }

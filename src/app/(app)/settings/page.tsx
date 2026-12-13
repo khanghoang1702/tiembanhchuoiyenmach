@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { appUrl, payosConfigured, WEBHOOK_PATH } from "@/lib/payos";
 import { EnableNotifications } from "../payment-listener";
 import { addShippingPack, deleteShippingPack, registerPayosWebhook, saveBagSettings, savePayosMinutes } from "./actions";
+import { HELP } from "@/components/help";
 
 async function Settings() {
   const supabase = await createClient();
@@ -134,7 +135,7 @@ async function PayosSettings() {
 export default function SettingsPage() {
   return (
     <section>
-      <PageHeader title="Cài đặt" />
+      <PageHeader title="Cài đặt" help={HELP.settings} />
       <div className="flex flex-col gap-5">
         <Suspense fallback={<Skeleton rows={6} />}>
           <Settings />

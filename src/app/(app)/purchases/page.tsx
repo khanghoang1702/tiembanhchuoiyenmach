@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Ingredient } from "@/lib/types";
 import { deleteBatch, updateBatch } from "./actions";
 import { PurchaseForm } from "./purchase-form";
+import { HELP } from "@/components/help";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
@@ -181,7 +182,8 @@ export default function PurchasesPage({ searchParams }: PageProps<"/purchases">)
     <section>
       <PageHeader
         title="Đi chợ"
-        subtitle="Mỗi dòng nhập là một lô có giá riêng."
+        subtitle="Mỗi lần nhập hàng là một lô, giữ giá riêng của lần đó."
+        help={HELP.purchases}
         action={<LinkButton href="/purchases?new=1">+ Nhập phiên đi chợ</LinkButton>}
       />
       <Suspense fallback={<Skeleton rows={6} />}>

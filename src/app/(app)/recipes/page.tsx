@@ -13,6 +13,7 @@ import type { Ingredient, Product, RecipeLine, RecipeVersion } from "@/lib/types
 import { deleteRecipeVersion, updateComboPrice, updateRetailPrice } from "./actions";
 import { Breakdown, totals } from "./breakdown";
 import { RecipeForm } from "./recipe-form";
+import { HELP } from "@/components/help";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 type Loaded = { product: Product; versions: RecipeVersion[]; current?: RecipeVersion; cost: number | null; kcal: number };
@@ -116,7 +117,7 @@ async function Recipes({ searchParams }: { searchParams: SP }) {
         {loaded.map((l) => <ProductCard key={l.product.id} l={l} />)}
         <ComboCard price={Number(combo?.value ?? 0)} items={loaded} />
       </div>
-      <p className="-mt-3 text-sm text-muted">Giá vốn theo lô FIFO đang có trong kho. Lãi ước tính chưa trừ túi xách và ship.</p>
+      <p className="-mt-3 text-sm text-muted">Giá vốn theo hàng đang có trong kho. Lãi ước tính chưa trừ túi xách và ship.</p>
 
       <div>
         <h2 className="mb-2 text-lg font-semibold">Các phiên bản</h2>
@@ -244,7 +245,7 @@ async function RecipeDrawer({ searchParams }: { searchParams: SP }) {
 export default function RecipesPage({ searchParams }: PageProps<"/recipes">) {
   return (
     <section>
-      <PageHeader title="Công thức" subtitle="Mỗi vị có nhiều phiên bản theo ngày áp dụng." />
+      <PageHeader title="Công thức" subtitle="Mỗi vị có nhiều phiên bản theo ngày áp dụng." help={HELP.recipes} />
       <Suspense fallback={<Skeleton rows={6} />}>
         <Recipes searchParams={searchParams} />
       </Suspense>

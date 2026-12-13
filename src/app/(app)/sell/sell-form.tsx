@@ -217,7 +217,7 @@ export function SellForm({ products, config }: { products: SellProduct[]; config
         <button disabled={pending || paidLoaves + giftLoaves === 0 || !method} className={`${BTN} min-h-14 text-lg`}>
           {pending ? "Đang chốt..." : "Chốt đơn"}
         </button>
-        <p className="text-sm text-muted">Giá vốn thật chốt theo lô FIFO lúc bấm. Thiếu hàng thì không tạo được đơn.</p>
+        <p className="text-sm text-muted">Giá vốn chốt theo hàng trong kho lúc bấm. Thiếu hàng thì không tạo được đơn.</p>
       </aside>
     </form>
   );
