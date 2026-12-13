@@ -53,7 +53,6 @@ jobs:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
       VERCEL_ENV: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
-      PROD_FLAG: ${{ github.event_name == 'pull_request' && '' || '--prod' }}
     steps:
       - name: Kiểm tra secret
         id: secrets
@@ -73,18 +72,18 @@ jobs:
           cache: npm
       - name: Cài Vercel CLI
         if: steps.secrets.outputs.ready == 'true'
-        run: npm install --global vercel@latest
+        run: npm install --global vercel@69
       - name: Lấy biến môi trường từ Vercel
         if: steps.secrets.outputs.ready == 'true'
         run: vercel pull --yes --environment="$VERCEL_ENV" --token="$VERCEL_TOKEN"
       - name: Build
         if: steps.secrets.outputs.ready == 'true'
-        run: vercel build $PROD_FLAG --token="$VERCEL_TOKEN"
+        run: vercel build --environment="$VERCEL_ENV" --token="$VERCEL_TOKEN"
       - name: Deploy
         id: deploy
         if: steps.secrets.outputs.ready == 'true'
         run: |
-          url=$(vercel deploy --prebuilt $PROD_FLAG --token="$VERCEL_TOKEN")
+          url=$(vercel deploy --prebuilt --environment="$VERCEL_ENV" --token="$VERCEL_TOKEN")
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Đã deploy: $url" >> "$GITHUB_STEP_SUMMARY"
       - name: Dán link bản xem thử vào PR
