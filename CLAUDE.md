@@ -43,6 +43,8 @@ Giao diện (chủ tiệm chốt 12/12/2026, thay cho thanh điều hướng dư
 2. Danh mục + đi chợ: nguyên liệu, lô, công thức theo ngày, giá combo (`app_settings.combo_price`): CODE XONG (`0002`, `0003`), chờ đối chiếu giá vốn mỗi ổ với Excel.
 3. Bán + kho: `confirm_order`, `cancel_order`, `record_manual_payment`, tồn kho, Đơn, Cài đặt (túi xách, gói ship): CODE XONG (`0005_sales.sql`, `0006_fifo_order.sql`), đã qua test Playwright trên Supabase local; chờ thử đơn combo + đơn tặng so Excel.
 
+Phiên đi chợ sửa được cả phiên (`0008_edit_purchase.sql`: `update_purchase`, `delete_purchase`); lô đã dùng giữ nguyên, có lô đã dùng thì khóa ngày. Form nhập dài chặn Enter tự lưu.
+
 FIFO luôn xếp `received_at, seq` (không dùng `id`, là uuid ngẫu nhiên). Form gọi Server Action dùng `ActionForm` hoặc `submitNoReset` (`src/components/action-form.tsx`), không dùng `<form action={...}>` vì React 19 tự reset form.
 4. Báo cáo: lọc theo ngày, tách vị.
 5. Thanh toán payOS: link + QR theo đơn, webhook, kiểm tra lại: CODE XONG (`0007_payos.sql`), đã qua test Playwright với server payOS giả; chờ thử với khóa thật sau khi deploy.
