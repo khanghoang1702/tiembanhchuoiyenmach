@@ -15,6 +15,7 @@ Web app quản lý tiệm bánh chuối (2 vị: Cacao, Truyền thống). Thay 
 - Bánh tặng: trừ nguyên liệu + hộp, doanh thu 0, giá vốn vào chi phí quà tặng của kỳ.
 - Ship: chi phí thật = giá gói / số chuyến (Ahamove 45.000đ / 20 = 2.250đ), trừ vào lãi đơn. Phí ship thu khách ghi riêng.
 - Lãi đơn = tiền bánh + ship thu khách - giá vốn FIFO - chi phí ship. Lãi kỳ = tổng lãi đơn - giá vốn bánh tặng - hao hụt - chi phí cố định (`fixed_costs`, tự nhập).
+- Thiết bị (`equipment`, `0009_equipment.sql`, trang `/equipment`): khấu hao đường thẳng = giá mua / số tháng, tháng mua tính là tháng 1, dừng ở ngày thanh lý. Khấu hao mỗi ổ = tổng khấu hao tháng của thiết bị đang khấu hao / `app_settings.loaves_per_month` (`depreciation_per_loaf`), làm tròn đồng; `confirm_order` cộng vào giá vốn mọi ổ (cả bánh tặng), chụp vào `order_items.depreciation` (đã gồm trong `cogs`). Có thiết bị mà chưa đặt số ổ dự kiến thì chặn đơn.
 - Thiếu nguyên liệu/hộp/túi: KHÔNG tạo được đơn, báo lỗi nêu rõ thiếu gì (hàm SQL ném lỗi, cả transaction quay lui).
 - Logic tiền và kho nằm trong hàm Postgres (`confirm_order`, `cancel_order`, `consume_fifo`); Next.js gọi qua `supabase.rpc` từ Server Actions. Không để trình duyệt ghi thẳng vào bảng tiền/kho.
 

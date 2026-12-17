@@ -62,3 +62,22 @@ export const KIND_LABEL: Record<IngredientKind, string> = {
   ingredient: "Nguyên liệu",
   packaging: "Bao bì",
 };
+
+export type Equipment = {
+  id: string;
+  name: string;
+  bought_at: string;
+  price: number;
+  life_months: number;
+  disposed_at: string | null;
+  note: string | null;
+};
+
+/** Hàng của view equipment_status: khấu hao tính đến hôm nay. */
+export type EquipmentStatus = Equipment & {
+  monthly: number;
+  months_used: number;
+  accumulated: number;
+  remaining: number;
+  in_use: boolean;
+};

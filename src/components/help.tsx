@@ -82,6 +82,16 @@ export const HELP = {
       ]}
     />
   ),
+  equipment: (
+    <Steps
+      items={[
+        "Thiết bị đã mua (lò, máy trộn, khuôn...): ngày mua, giá mua, dùng được bao nhiêu tháng.",
+        "Mỗi tháng thiết bị “hao” một phần giá mua: giá mua chia số tháng. App cộng dồn và cho biết còn lại bao nhiêu.",
+        <>Đặt <b>số ổ dự kiến bán mỗi tháng</b>: phần hao tháng được chia đều vào từng ổ và cộng vào giá vốn lúc chốt đơn.</>,
+        "Thiết bị bán đi hoặc hỏng: ghi ngày thanh lý, từ ngày đó không tính vào giá bánh nữa.",
+      ]}
+    />
+  ),
   payments: (
     <Steps
       items={[

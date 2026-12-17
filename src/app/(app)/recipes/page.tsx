@@ -9,6 +9,7 @@ import {
 } from "@/components/ui";
 import { formatPlainDate, formatVnd, todayVN } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+import { depreciationPerLoaf } from "@/lib/depreciation";
 import type { Ingredient, Product, RecipeLine, RecipeVersion } from "@/lib/types";
 import { deleteRecipeVersion, updateComboPrice, updateRetailPrice } from "./actions";
 import { Breakdown, totals } from "./breakdown";
@@ -89,10 +90,11 @@ function ComboCard({ price, items }: { price: number; items: Loaded[] }) {
 async function Recipes({ searchParams }: { searchParams: SP }) {
   const selected = param(await searchParams, "id");
   const supabase = await createClient();
-  const [{ data: products, error }, { data: versions }, { data: combo }] = await Promise.all([
+  const [{ data: products, error }, { data: versions }, { data: combo }, dep] = await Promise.all([
     supabase.from("products").select("*").order("name"),
     supabase.from("recipe_versions").select("*").order("effective_from", { ascending: false }),
     supabase.from("app_settings").select("value").eq("key", "combo_price").maybeSingle(),
+    depreciationPerLoaf(supabase),
   ]);
   if (error) return <ErrorBox message={error.message} />;
   const today = todayVN();
@@ -105,7 +107,7 @@ async function Recipes({ searchParams }: { searchParams: SP }) {
       if (!current) return { product, versions: own, cost: null, kcal: 0 };
       const { data } = await supabase.rpc("recipe_breakdown", { p_version: current.id });
       const t = totals((data ?? []) as RecipeLine[]);
-      return { product, versions: own, current, cost: t.missingCost.length ? null : t.cost, kcal: t.kcal };
+      return { product, versions: own, current, cost: t.missingCost.length || dep === null ? null : t.cost + dep, kcal: t.kcal };
     }),
   );
   const nameOf = new Map(loaded.map((l) => [l.product.id, l.product.name]));
@@ -117,7 +119,10 @@ async function Recipes({ searchParams }: { searchParams: SP }) {
         {loaded.map((l) => <ProductCard key={l.product.id} l={l} />)}
         <ComboCard price={Number(combo?.value ?? 0)} items={loaded} />
       </div>
-      <p className="-mt-3 text-sm text-muted">Giá vốn theo hàng đang có trong kho. Lãi ước tính chưa trừ túi xách và ship.</p>
+      <p className="-mt-3 text-sm text-muted">
+        Giá vốn theo hàng đang có trong kho{dep ? `, gồm ${formatVnd(dep)} khấu hao thiết bị mỗi ổ` : ""}. Lãi ước tính chưa trừ túi xách và ship.
+        {dep === null && <> Chưa đặt số ổ dự kiến ở trang <Link href="/equipment" className="text-brand">Thiết bị</Link> nên chưa tính được giá vốn.</>}
+      </p>
 
       <div>
         <h2 className="mb-2 text-lg font-semibold">Các phiên bản</h2>
@@ -155,10 +160,11 @@ async function Recipes({ searchParams }: { searchParams: SP }) {
 
 async function VersionDetail({ id }: { id: string }) {
   const supabase = await createClient();
-  const [{ data: v }, { data: lines }, { count }] = await Promise.all([
+  const [{ data: v }, { data: lines }, { count }, dep] = await Promise.all([
     supabase.from("recipe_versions").select("*, products(name)").eq("id", id).maybeSingle(),
     supabase.rpc("recipe_breakdown", { p_version: id }),
     supabase.from("order_items").select("id", { count: "exact", head: true }).eq("recipe_version_id", id),
+    depreciationPerLoaf(supabase),
   ]);
   if (!v) notFound();
   const used = (count ?? 0) > 0;
@@ -170,7 +176,7 @@ async function VersionDetail({ id }: { id: string }) {
         <div className="text-muted">Áp dụng từ {formatPlainDate(v.effective_from)}</div>
         {v.note && <div className="mt-1">{v.note}</div>}
       </div>
-      <Breakdown lines={(lines ?? []) as RecipeLine[]} />
+      <Breakdown lines={(lines ?? []) as RecipeLine[]} depreciation={dep} />
       {used ? (
         <p className="text-muted">Đã có {count} dòng đơn dùng phiên bản này nên không sửa, xóa được. Đổi công thức = tạo phiên bản từ ngày mới.</p>
       ) : (
