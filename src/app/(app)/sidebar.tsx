@@ -16,6 +16,7 @@ const GROUPS = [
     { href: "/purchases", icon: "🛒", label: "Đi chợ" },
     { href: "/ingredients", icon: "🥚", label: "Nguyên liệu" },
     { href: "/recipes", icon: "📋", label: "Công thức" },
+    { href: "/equipment", icon: "🔧", label: "Thiết bị" },
   ],
   [
     { href: "/payments", icon: "💳", label: "Thanh toán" },

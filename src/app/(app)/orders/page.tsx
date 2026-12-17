@@ -151,6 +151,7 @@ async function OrderDetail({ id }: { id: string }) {
   const st = statusOf(o);
   const giftCogs = o.order_items.filter((i) => i.line_kind === "gift").reduce((s, i) => s + Number(i.cogs), 0);
   const total = Number(o.subtotal) + Number(o.ship_fee);
+  const soldDep = o.order_items.filter((i) => i.line_kind !== "gift").reduce((s, i) => s + Number(i.depreciation), 0);
   const bagCogs = Number(o.cogs) - o.order_items.filter((i) => i.line_kind !== "gift").reduce((s, i) => s + Number(i.cogs), 0);
 
   return (
@@ -195,6 +196,7 @@ async function OrderDetail({ id }: { id: string }) {
         <Line label="Khách trả" value={formatVnd(total)} strong />
         <hr className="my-1 border-line" />
         <Line label="Giá vốn bánh bán" value={`−${formatVnd(Number(o.cogs) - bagCogs)}`} muted />
+        {soldDep > 0 && <Line label="· trong đó khấu hao thiết bị" value={formatVnd(soldDep)} muted />}
         <Line label={`Túi xách (${o.bags_used})`} value={`−${formatVnd(bagCogs)}`} muted />
         {Number(o.ship_cost) > 0 && <Line label={`Chi phí ship${o.ship_mode === "pack" ? " (gói)" : ""}`} value={`−${formatVnd(o.ship_cost)}`} muted />}
         <Line label="Lãi đơn" value={formatVnd(o.profit)} strong />

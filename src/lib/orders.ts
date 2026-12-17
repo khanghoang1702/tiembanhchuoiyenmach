@@ -14,11 +14,11 @@ export type OrderRow = {
   profit: number;
   paid_amount: number;
   pay_status: "unpaid" | "paid" | "refund_needed";
-  order_items: { line_kind: "single" | "combo" | "gift"; qty: number; line_total: number; cogs: number; products: { name: string } | null }[];
+  order_items: { line_kind: "single" | "combo" | "gift"; qty: number; line_total: number; cogs: number; depreciation: number; products: { name: string } | null }[];
 };
 
 export const ORDER_SELECT =
-  "id, code, sold_at, status, note, payment_method, subtotal, ship_fee, ship_cost, ship_mode, bags_used, cogs, profit, paid_amount, pay_status, order_items(line_kind, qty, line_total, cogs, products(name))";
+  "id, code, sold_at, status, note, payment_method, subtotal, ship_fee, ship_cost, ship_mode, bags_used, cogs, profit, paid_amount, pay_status, order_items(line_kind, qty, line_total, cogs, depreciation, products(name))";
 
 export const KIND_TEXT = { single: "lẻ", combo: "combo", gift: "tặng" } as const;
 

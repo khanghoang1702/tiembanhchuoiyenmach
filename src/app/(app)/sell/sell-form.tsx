@@ -12,6 +12,8 @@ export type SellConfig = {
   bagMax: number;
   bagCost: number | null;
   bagReady: boolean;
+  /** Khấu hao thiết bị mỗi ổ, đã gộp trong cost; null = chưa đặt số ổ dự kiến. */
+  depPerLoaf: number | null;
   pack: { costPerTrip: number; tripsLeft: number } | null;
 };
 
@@ -197,7 +199,7 @@ export function SellForm({ products, config }: { products: SellProduct[]; config
           {fee > 0 && <Row label="Ship thu khách" value={formatVnd(fee)} />}
           <Row label="Khách trả" value={formatVnd(subtotal + fee)} strong />
           <hr className="my-1 border-line" />
-          <Row label={`Giá vốn (gồm ${bags} túi)`} value={costKnown ? `−${formatVnd(cogs)}` : "chưa đủ giá"} muted />
+          <Row label={`Giá vốn (gồm ${bags} túi${config.depPerLoaf ? ", khấu hao thiết bị" : ""})`} value={costKnown ? `−${formatVnd(cogs)}` : "chưa đủ giá"} muted />
           {shipCostVal > 0 && <Row label="Chi phí ship" value={`−${formatVnd(shipCostVal)}`} muted />}
           <Row label="Lãi ước tính" value={costKnown ? formatVnd(profit) : "—"} strong tone={profit < 0 ? "red" : "green"} />
           {giftLoaves > 0 && <Row label="Giá vốn bánh tặng (chi phí kỳ)" value={formatVnd(giftCogs)} muted />}
