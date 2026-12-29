@@ -11,7 +11,7 @@ Web app quản lý tiệm bánh chuối (2 vị: Cacao, Truyền thống). Thay 
 - Công thức có ngày hiệu lực (`recipe_versions.effective_from`); đơn dùng bản mới nhất có ngày <= ngày bán. Đổi nguyên liệu = thêm phiên bản mới.
 - Đơn lưu bản chụp giá vốn, công thức, giá bán, lãi lúc chốt; sửa danh mục sau không đổi đơn cũ.
 - Bán lẻ: 1 hộp mỗi ổ. Combo: đúng 2 ổ KHÁC vị, giá combo chia đều 2 ổ, 2 hộp. Hai ổ cùng vị là bán lẻ.
-- Túi xách: mỗi túi tối đa 2 ổ, số túi = ceil(số ổ / 2); đơn chỉ có bánh tặng = 0 túi; cho sửa tay.
+- Đồ kèm (túi xách, muỗng...; chủ tiệm chốt 29/12/2026, thay cách tự tính túi trong đặc tả): mỗi đơn tự chọn số lượng ở trang Bán hoặc tick "Không kèm gì", không cài đặt trước, không tự tính. Danh sách = bao bì đang dùng không nằm trong công thức hiện hành. Trừ kho, cộng giá vốn đơn, chụp vào `orders.extras` (`0011_order_extras.sql`); `bags_used` chỉ còn cho đơn cũ.
 - Bánh tặng: trừ nguyên liệu + hộp, doanh thu 0, giá vốn vào chi phí quà tặng của kỳ.
 - Ship: chi phí thật = giá gói / số chuyến (Ahamove 45.000đ / 20 = 2.250đ), trừ vào lãi đơn. Phí ship thu khách ghi riêng.
 - Lãi đơn = tiền bánh + ship thu khách - giá vốn FIFO - chi phí ship. Lãi kỳ = tổng lãi đơn - giá vốn bánh tặng - hao hụt - chi phí cố định (`fixed_costs`, tự nhập).
@@ -42,7 +42,7 @@ Giao diện (chủ tiệm chốt 12/12/2026, thay cho thanh điều hướng dư
 
 1. Nền: Next.js, Supabase, đăng nhập 1 admin, RLS, migration `0001_init.sql`: XONG.
 2. Danh mục + đi chợ: nguyên liệu, lô, công thức theo ngày, giá combo (`app_settings.combo_price`): CODE XONG (`0002`, `0003`), chờ đối chiếu giá vốn mỗi ổ với Excel.
-3. Bán + kho: `confirm_order`, `cancel_order`, `record_manual_payment`, tồn kho, Đơn, Cài đặt (túi xách, gói ship): CODE XONG (`0005_sales.sql`, `0006_fifo_order.sql`), đã qua test Playwright trên Supabase local; chờ thử đơn combo + đơn tặng so Excel.
+3. Bán + kho: `confirm_order`, `cancel_order`, `record_manual_payment`, tồn kho, Đơn, Cài đặt (gói ship): CODE XONG (`0005_sales.sql`, `0006_fifo_order.sql`), đã qua test Playwright trên Supabase local; chờ thử đơn combo + đơn tặng so Excel.
 
 Phiên đi chợ sửa được cả phiên (`0008_edit_purchase.sql`: `update_purchase`, `delete_purchase`); lô đã dùng giữ nguyên, có lô đã dùng thì khóa ngày. Form nhập dài chặn Enter tự lưu.
 

@@ -5,43 +5,15 @@ import { formatDateVN, formatVnd, todayVN } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { appUrl, payosConfigured, WEBHOOK_PATH } from "@/lib/payos";
 import { EnableNotifications } from "../payment-listener";
-import { addShippingPack, deleteShippingPack, registerPayosWebhook, saveBagSettings, savePayosMinutes } from "./actions";
+import { addShippingPack, deleteShippingPack, registerPayosWebhook, savePayosMinutes } from "./actions";
 import { HELP } from "@/components/help";
 
 async function Settings() {
   const supabase = await createClient();
-  const [{ data: settings, error }, { data: packaging }, { data: packs }] = await Promise.all([
-    supabase.from("app_settings").select("key, value").in("key", ["bag_ingredient_id", "bag_max_loaves"]),
-    supabase.from("ingredients").select("id, name, unit").eq("kind", "packaging").eq("active", true).order("name"),
-    supabase.from("shipping_packs").select("*").order("bought_at", { ascending: false }),
-  ]);
+  const { data: packs, error } = await supabase.from("shipping_packs").select("*").order("bought_at", { ascending: false });
   if (error) return <ErrorBox message={error.message} />;
-  const get = (k: string) => (settings ?? []).find((s) => s.key === k)?.value ?? null;
-  const bagId = (get("bag_ingredient_id") as string | null) ?? "";
-  const bagMax = Number(get("bag_max_loaves") ?? 2);
-
   return (
     <div className="grid items-start gap-5 lg:grid-cols-2">
-      <div className={`${CARD} flex flex-col gap-3`}>
-        <h2 className="text-lg font-bold">Túi xách</h2>
-        <ActionForm action={saveBagSettings} submitLabel="Lưu">
-          <label className={LABEL}>
-            Túi là bao bì nào
-            <select name="bag_ingredient_id" defaultValue={bagId} className={INPUT}>
-              <option value="">Chưa chọn</option>
-              {(packaging ?? []).map((p) => (
-                <option key={p.id} value={p.id}>{p.name} ({p.unit})</option>
-              ))}
-            </select>
-          </label>
-          <label className={LABEL}>
-            Số ổ tối đa mỗi túi
-            <input name="bag_max_loaves" type="number" min={1} defaultValue={bagMax} className={INPUT} />
-          </label>
-          <p className="-mt-2 text-sm text-muted">Mỗi đơn trừ số túi = số ổ bán chia {bagMax}, làm tròn lên. Hộp nằm trong công thức.</p>
-        </ActionForm>
-      </div>
-
       <div className={`${CARD} flex flex-col gap-3`}>
         <h2 className="text-lg font-bold">Gói ship</h2>
         <ActionForm action={addShippingPack} submitLabel="Thêm gói" resetOnOk>

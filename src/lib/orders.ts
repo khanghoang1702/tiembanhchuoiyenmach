@@ -9,7 +9,9 @@ export type OrderRow = {
   ship_fee: number;
   ship_cost: number;
   ship_mode: "none" | "pack" | "manual";
+  /** Đơn cũ (trước 0011): số túi tự tính. Đơn mới dùng extras. */
   bags_used: number;
+  extras: { ingredient_id: string; name: string; unit: string; qty: number; cogs: number }[];
   cogs: number;
   profit: number;
   paid_amount: number;
@@ -18,7 +20,7 @@ export type OrderRow = {
 };
 
 export const ORDER_SELECT =
-  "id, code, sold_at, status, note, payment_method, subtotal, ship_fee, ship_cost, ship_mode, bags_used, cogs, profit, paid_amount, pay_status, order_items(line_kind, qty, line_total, cogs, depreciation, products(name))";
+  "id, code, sold_at, status, note, payment_method, subtotal, ship_fee, ship_cost, ship_mode, bags_used, extras, cogs, profit, paid_amount, pay_status, order_items(line_kind, qty, line_total, cogs, depreciation, products(name))";
 
 export const KIND_TEXT = { single: "lẻ", combo: "combo", gift: "tặng" } as const;
 

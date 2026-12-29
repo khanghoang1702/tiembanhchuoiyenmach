@@ -75,7 +75,7 @@ async function StockOverview({ searchParams }: { searchParams: SP }) {
           </table>
         </div>
       )}
-      <p className="text-sm text-muted">“Còn làm được” tính theo công thức hôm nay, chưa tính túi xách.</p>
+      <p className="text-sm text-muted">“Còn làm được” tính theo công thức hôm nay, chưa tính túi, muỗng.</p>
     </div>
   );
 }

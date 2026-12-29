@@ -7,11 +7,11 @@ import { formatVnd, parseVnd } from "@/lib/format";
 import { confirmOrder } from "./actions";
 
 export type SellProduct = { id: string; name: string; retail_price: number; cost: number | null; possible: number | null };
+/** Bao bì chọn theo đơn (túi, muỗng...); cost = giá vốn 1 đơn vị, null = chưa nhập kho lần nào. */
+export type SellExtra = { id: string; name: string; unit: string; cost: number | null };
 export type SellConfig = {
   comboPrice: number;
-  bagMax: number;
-  bagCost: number | null;
-  bagReady: boolean;
+  extras: SellExtra[];
   /** Khấu hao thiết bị mỗi ổ, đã gộp trong cost; null = chưa đặt số ổ dự kiến. */
   depPerLoaf: number | null;
   pack: { costPerTrip: number; tripsLeft: number } | null;
@@ -50,7 +50,8 @@ export function SellForm({ products, config }: { products: SellProduct[]; config
   const [singles, setSingles] = useState<Record<string, number>>({});
   const [gifts, setGifts] = useState<Record<string, number>>({});
   const [combos, setCombos] = useState(0);
-  const [bagsManual, setBagsManual] = useState<number | null>(null);
+  const [extras, setExtras] = useState<Record<string, number>>({});
+  const [noExtras, setNoExtras] = useState(false);
   const [shipMode, setShipMode] = useState<"none" | "pack" | "manual">("none");
   const [shipFee, setShipFee] = useState("");
   const [shipCost, setShipCost] = useState("");
@@ -61,15 +62,17 @@ export function SellForm({ products, config }: { products: SellProduct[]; config
   const comboOk = products.length === 2;
   const paidLoaves = products.reduce((s, p) => s + (singles[p.id] ?? 0), 0) + combos * 2;
   const giftLoaves = products.reduce((s, p) => s + (gifts[p.id] ?? 0), 0);
-  const autoBags = Math.ceil(paidLoaves / config.bagMax);
-  const bags = bagsManual ?? autoBags;
+  const chosenExtras = config.extras.filter((x) => (extras[x.id] ?? 0) > 0);
+  // Bắt buộc trả lời "kèm gì" để không quên trừ túi, muỗng.
+  const extrasAnswered = config.extras.length === 0 || noExtras || chosenExtras.length > 0;
 
   const subtotal = products.reduce((s, p) => s + (singles[p.id] ?? 0) * Number(p.retail_price), 0) + combos * config.comboPrice;
   const fee = parseVnd(shipFee) || 0;
-  const costKnown = products.every((p) => p.cost !== null) && (bags === 0 || config.bagCost !== null);
+  const costKnown = products.every((p) => p.cost !== null) && chosenExtras.every((x) => x.cost !== null);
   const loafCogs = products.reduce((s, p) => s + ((singles[p.id] ?? 0) + combos) * (p.cost ?? 0), 0);
   const giftCogs = products.reduce((s, p) => s + (gifts[p.id] ?? 0) * (p.cost ?? 0), 0);
-  const cogs = loafCogs + bags * (config.bagCost ?? 0);
+  const cogs = loafCogs + chosenExtras.reduce((s, x) => s + extras[x.id] * (x.cost ?? 0), 0);
+  const costParts = [...chosenExtras.map((x) => `${extras[x.id]} ${x.name}`), ...(config.depPerLoaf ? ["khấu hao thiết bị"] : [])];
   const shipCostVal = shipMode === "pack" ? (config.pack?.costPerTrip ?? 0) : shipMode === "manual" ? parseVnd(shipCost) || 0 : 0;
   const profit = subtotal + fee - cogs - shipCostVal;
 
@@ -85,7 +88,7 @@ export function SellForm({ products, config }: { products: SellProduct[]; config
     singles: products.map((p) => ({ product_id: p.id, qty: singles[p.id] ?? 0 })),
     gifts: products.map((p) => ({ product_id: p.id, qty: gifts[p.id] ?? 0 })),
     combos,
-    bags: bagsManual,
+    extras: chosenExtras.map((x) => ({ ingredient_id: x.id, qty: extras[x.id] })),
     ship_mode: shipMode,
     ship_fee: fee,
     ship_cost: shipMode === "manual" ? parseVnd(shipCost) || 0 : 0,
@@ -161,22 +164,24 @@ export function SellForm({ products, config }: { products: SellProduct[]; config
         </div>
 
         <div className={`${CARD} flex flex-col gap-3`}>
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h3 className="font-semibold">Túi xách</h3>
-              <p className="text-sm text-muted">
-                {bagsManual === null ? `Tự tính: ${config.bagMax} ổ / túi, bánh tặng không tính.` : "Đang sửa tay."}
-                {!config.bagReady && bags > 0 && <span className="text-red-600"> Chưa chọn túi trong Cài đặt.</span>}
-              </p>
-            </div>
-            <div className="flex items-center gap-1">
-              <button type="button" aria-label="Bớt túi" onClick={() => setBagsManual(Math.max(0, bags - 1))} className="h-12 w-12 rounded-xl border border-line bg-card text-2xl hover:bg-brand-soft">−</button>
-              <span className="w-10 text-center text-xl font-bold tabular-nums">{bags}</span>
-              <button type="button" aria-label="Thêm túi" onClick={() => setBagsManual(bags + 1)} className="h-12 w-12 rounded-xl border border-line bg-card text-2xl hover:bg-brand-soft">+</button>
-            </div>
+          <div>
+            <h3 className="font-semibold">Đơn này kèm gì?</h3>
+            <p className="text-sm text-muted">Chọn số túi, muỗng... đưa khách. Hộp đã tính theo từng ổ.</p>
           </div>
-          {bagsManual !== null && (
-            <button type="button" onClick={() => setBagsManual(null)} className="self-start text-sm font-medium text-brand">Về tự tính ({autoBags})</button>
+          {config.extras.length === 0 ? (
+            <p className="text-sm text-muted">Chưa có túi, muỗng. Thêm ở Nguyên liệu với loại Bao bì.</p>
+          ) : (
+            <>
+              {config.extras.map((x) => (
+                <Stepper key={x.id} label={x.name} value={extras[x.id] ?? 0}
+                  onChange={(n) => { setNoExtras(false); setExtras((s) => ({ ...s, [x.id]: n })); }} />
+              ))}
+              <label className="flex min-h-11 items-center gap-3 font-medium">
+                <input type="checkbox" className="h-5 w-5" checked={noExtras}
+                  onChange={(e) => { setNoExtras(e.target.checked); if (e.target.checked) setExtras({}); }} />
+                Không kèm gì
+              </label>
+            </>
           )}
         </div>
 
@@ -199,7 +204,7 @@ export function SellForm({ products, config }: { products: SellProduct[]; config
           {fee > 0 && <Row label="Ship thu khách" value={formatVnd(fee)} />}
           <Row label="Khách trả" value={formatVnd(subtotal + fee)} strong />
           <hr className="my-1 border-line" />
-          <Row label={`Giá vốn (gồm ${bags} túi${config.depPerLoaf ? ", khấu hao thiết bị" : ""})`} value={costKnown ? `−${formatVnd(cogs)}` : "chưa đủ giá"} muted />
+          <Row label={`Giá vốn${costParts.length ? ` (gồm ${costParts.join(", ")})` : ""}`} value={costKnown ? `−${formatVnd(cogs)}` : "chưa đủ giá"} muted />
           {shipCostVal > 0 && <Row label="Chi phí ship" value={`−${formatVnd(shipCostVal)}`} muted />}
           <Row label="Lãi ước tính" value={costKnown ? formatVnd(profit) : "—"} strong tone={profit < 0 ? "red" : "green"} />
           {giftLoaves > 0 && <Row label="Giá vốn bánh tặng (chi phí kỳ)" value={formatVnd(giftCogs)} muted />}
@@ -216,7 +221,10 @@ export function SellForm({ products, config }: { products: SellProduct[]; config
         />
 
         {state?.error && <p className="rounded-xl bg-red-50 px-4 py-3 text-red-700">{state.error}</p>}
-        <button disabled={pending || paidLoaves + giftLoaves === 0 || !method} className={`${BTN} min-h-14 text-lg`}>
+        {paidLoaves + giftLoaves > 0 && !extrasAnswered && (
+          <p className="rounded-xl bg-amber-50 px-3 py-2 text-amber-900">Chọn túi, muỗng cho đơn, hoặc tick “Không kèm gì”.</p>
+        )}
+        <button disabled={pending || paidLoaves + giftLoaves === 0 || !method || !extrasAnswered} className={`${BTN} min-h-14 text-lg`}>
           {pending ? "Đang chốt..." : "Chốt đơn"}
         </button>
         <p className="text-sm text-muted">Giá vốn chốt theo hàng trong kho lúc bấm. Thiếu hàng thì không tạo được đơn.</p>

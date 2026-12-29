@@ -26,10 +26,10 @@ export const HELP = {
       items={[
         "Chọn số ổ mỗi vị. Một ổ Cacao + một ổ Truyền thống tự tính giá combo; hai ổ cùng vị tính giá lẻ.",
         "Bánh tặng: không thu tiền nhưng vẫn trừ nguyên liệu và hộp.",
-        "Số túi tự tính (2 ổ một túi), sửa tay được.",
+        "Đơn này kèm gì: chọn số túi, muỗng đưa khách, hoặc tick “Không kèm gì”. App trừ kho và tính vào giá vốn.",
         "Ship: chọn gói ship (chi phí mỗi chuyến tự trừ vào lãi) hoặc tự nhập; phí ship thu khách ghi riêng.",
         <><b>Chuyển khoản</b>: chốt xong app hiện mã QR để gửi khách. <b>Tiền mặt</b>: ghi đã thu luôn.</>,
-        "Thiếu nguyên liệu, hộp hoặc túi thì app báo thiếu gì và không tạo đơn.",
+        "Thiếu nguyên liệu, hộp, túi hoặc muỗng thì app báo thiếu gì và không tạo đơn.",
       ]}
     />
   ),
@@ -39,7 +39,7 @@ export const HELP = {
         "Danh sách đơn theo ngày. Bấm một đơn để xem chi tiết, tiền vốn và lãi.",
         "Đơn chuyển khoản chưa trả: mở đơn để copy mã QR gửi khách, hoặc tạo mã mới nếu mã cũ hết hạn.",
         <>Khách báo đã chuyển mà app chưa cập nhật: bấm <b>Kiểm tra lại</b>.</>,
-        "Hủy đơn: nguyên liệu, hộp, túi được trả lại kho.",
+        "Hủy đơn: nguyên liệu, hộp, túi, muỗng được trả lại kho.",
         "Giá trong đơn đã chốt lúc bán; sửa giá hay công thức sau này không làm đổi đơn cũ.",
       ]}
     />
@@ -66,7 +66,8 @@ export const HELP = {
   ingredients: (
     <Steps
       items={[
-        "Danh sách nguyên liệu và bao bì (hộp, túi xách) cùng đơn vị tính.",
+        "Danh sách nguyên liệu và bao bì (hộp, túi, muỗng) cùng đơn vị tính.",
+        "Bao bì có trong công thức (hộp) trừ theo từng ổ. Bao bì không có trong công thức (túi, muỗng) sẽ hiện ở trang Bán để chọn theo đơn.",
         "Đặt mức báo sắp hết để app nhắc khi còn ít.",
         <>Không dùng nữa thì bỏ tick <b>Đang dùng</b> thay vì xóa, để đơn cũ vẫn xem được.</>,
       ]}
@@ -104,7 +105,7 @@ export const HELP = {
   settings: (
     <Steps
       items={[
-        "Túi xách mặc định và các gói ship (giá gói, số chuyến) để tính chi phí ship mỗi đơn.",
+        "Các gói ship (giá gói, số chuyến) để tính chi phí ship mỗi đơn.",
         "Thanh toán: đăng ký nhận báo tiền từ payOS và chọn mã QR dùng được bao lâu.",
         <>Bấm <b>Bật thông báo trên máy này</b> để điện thoại/máy tính báo khi khách chuyển tiền.</>,
       ]}
