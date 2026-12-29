@@ -36,6 +36,9 @@ export async function POST(request: Request) {
     p_raw: data,
   });
   // Lỗi DB: trả 500 để payOS thử gửi lại (đã chặn trùng nên gửi lại an toàn).
-  if (error) return NextResponse.json({ error: "Không ghi được" }, { status: 500 });
+  if (error) {
+    console.error("payOS webhook: không ghi được giao dịch", { orderCode: data.orderCode, code: error.code, message: error.message });
+    return NextResponse.json({ error: "Không ghi được" }, { status: 500 });
+  }
   return NextResponse.json({ success: true, result });
 }

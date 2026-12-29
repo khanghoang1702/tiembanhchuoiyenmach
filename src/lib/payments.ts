@@ -65,7 +65,12 @@ export async function recheckPayments(supabase: SupabaseClient, orderId: string)
   if (error) return { error: error.message };
   if (!links?.length) return { error: "Đơn chưa có mã QR nào." };
 
-  const admin = createAdminClient();
+  let admin;
+  try {
+    admin = createAdminClient();
+  } catch (e) {
+    return { error: errorText(e) };
+  }
   let added = 0;
   for (const l of links) {
     let info;
