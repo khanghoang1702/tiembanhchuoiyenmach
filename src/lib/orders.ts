@@ -3,6 +3,7 @@ export type OrderRow = {
   code: number;
   sold_at: string;
   status: "confirmed" | "cancelled";
+  customer_name: string | null;
   note: string | null;
   payment_method: "bank" | "cash";
   subtotal: number;
@@ -20,7 +21,7 @@ export type OrderRow = {
 };
 
 export const ORDER_SELECT =
-  "id, code, sold_at, status, note, payment_method, subtotal, ship_fee, ship_cost, ship_mode, bags_used, extras, cogs, profit, paid_amount, pay_status, order_items(line_kind, qty, line_total, cogs, depreciation, products(name))";
+  "id, code, sold_at, status, customer_name, note, payment_method, subtotal, ship_fee, ship_cost, ship_mode, bags_used, extras, cogs, profit, paid_amount, pay_status, order_items(line_kind, qty, line_total, cogs, depreciation, products(name))";
 
 export const KIND_TEXT = { single: "lẻ", combo: "combo", gift: "tặng" } as const;
 

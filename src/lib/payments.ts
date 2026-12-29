@@ -26,14 +26,25 @@ export async function createPaymentLink(supabase: SupabaseClient, orderId: strin
 
   const back = `${appUrl()}/thanks`;
   try {
-    const res = await payos.paymentRequests.create({
-      orderCode: Number(data.order_code),
-      amount: Number(data.amount),
-      description: data.description,
-      returnUrl: back,
-      cancelUrl: `${back}?cancel=1`,
-      expiredAt: Math.floor(new Date(data.expires_at).getTime() / 1000),
-    });
+    const create = (description: string) =>
+      payos.paymentRequests.create({
+        orderCode: Number(data.order_code),
+        amount: Number(data.amount),
+        description,
+        returnUrl: back,
+        cancelUrl: `${back}?cancel=1`,
+        expiredAt: Math.floor(new Date(data.expires_at).getTime() / 1000),
+      });
+    let res;
+    try {
+      res = await create(data.description);
+    } catch (e) {
+      // payOS có thể từ chối nội dung dài hoặc có ký tự lạ (tài khoản không liên kết: tối đa 9 ký tự).
+      // Thử lại một lần với "DH<mã đơn>"; lỗi khác thì lần này cũng lỗi và báo ra như thường.
+      console.warn("payOS: tạo mã lỗi, thử lại với nội dung ngắn", errorText(e));
+      const code = Number(data.description.split(" ").pop());
+      res = await create(`DH${code}`);
+    }
     const { error: saveErr } = await supabase.rpc("save_payment_link", { p_link: data.link_id, p: res });
     if (saveErr) return { error: saveErr.message };
     return {};

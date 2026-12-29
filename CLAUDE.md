@@ -26,6 +26,7 @@ Web app quản lý tiệm bánh chuối (2 vị: Cacao, Truyền thống). Thay 
 - Webhook `POST /api/webhooks/payos`: kiểm chữ ký bằng checksum key (SDK `@payos/node`), tìm đơn theo orderCode, so số tiền, chặn trùng bằng unique (provider, external_id) trên `payment_events`, ghi `payments`. Dùng service role (`src/lib/supabase/admin.ts`). Có nút "Kiểm tra lại" hỏi payOS khi lỡ webhook.
 - Tên trường webhook phải đối chiếu tài liệu payOS lúc tích hợp.
 - Mỗi lần tạo mã là một dòng `payment_links` với `order_code` riêng (sequence `payos_order_code_seq`), webhook tìm đơn qua bảng này, nên mã cũ khách lỡ trả vẫn khớp. App tự đặt `expiredAt` theo `app_settings.payos_link_minutes` (mặc định 24 giờ; tài liệu payOS không ghi mặc định).
+- Nội dung chuyển khoản (`transfer_text`, `0012_customer_name.sql`): `<tên khách>_<DD/MM> <mã đơn 6 số>`, bỏ dấu, tối đa 25 ký tự; không tên thì `DH`. payOS từ chối thì `createPaymentLink` thử lại với `DH<mã đơn>`. Khớp đơn luôn bằng `order_code`, không bằng nội dung.
 - Cộng tiền chỉ qua `apply_bank_payment` (chỉ `service_role` được gọi): webhook có chữ ký hợp lệ, hoặc "Kiểm tra lại" (Server Action kiểm admin rồi dùng service role). Trình duyệt chỉ nghe Realtime bảng `payments` (`payment-listener.tsx`), phải `realtime.setAuth` bằng token đăng nhập trước khi join kênh.
 
 ## Bảo mật
