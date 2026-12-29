@@ -64,6 +64,7 @@ async function OrderTable({ searchParams }: { searchParams: SP }) {
             <thead>
               <tr>
                 <th className={TH}>Mã</th>
+                <th className={TH}>Khách</th>
                 <th className={TH}>Giờ bán</th>
                 <th className={TH}>Bánh</th>
                 <th className={TH}>Trả bằng</th>
@@ -79,6 +80,7 @@ async function OrderTable({ searchParams }: { searchParams: SP }) {
                 return (
                   <RowLink key={o.id} href={hrefWith(day, o.id)} active={o.id === selected}>
                     <td className={`${TD} font-semibold ${off ? "text-muted line-through" : ""}`}>#{o.code}</td>
+                    <td className={TD}>{o.customer_name ?? "—"}</td>
                     <td className={`${TD} whitespace-nowrap`}>{formatDateTimeVN(o.sold_at)}</td>
                     <td className={`${TD} max-w-sm`}>{itemsSummary(o.order_items)}</td>
                     <td className={`${TD} text-muted`}>{o.payment_method === "bank" ? "Chuyển khoản" : "Tiền mặt"}</td>
@@ -158,7 +160,7 @@ async function OrderDetail({ id }: { id: string }) {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <div>
-          <div className="text-2xl font-bold">Đơn #{o.code}</div>
+          <div className="text-2xl font-bold">Đơn #{o.code}{o.customer_name ? ` · ${o.customer_name}` : ""}</div>
           <div className="text-muted">{formatDateTimeVN(o.sold_at)}</div>
         </div>
         <Badge tone={st.tone}>{st.text}</Badge>

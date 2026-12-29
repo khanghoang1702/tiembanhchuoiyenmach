@@ -20,6 +20,7 @@ const orderSchema = z.object({
   ship_mode: z.enum(["none", "pack", "manual"]),
   ship_fee: z.number().int().min(0, "Phí ship không được âm."),
   ship_cost: z.number().int().min(0, "Chi phí ship không được âm."),
+  customer_name: z.string().trim().max(60, "Tên khách tối đa 60 ký tự."),
   note: z.string().trim().max(500),
   sold_at: z.string().regex(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})?$/),
 });

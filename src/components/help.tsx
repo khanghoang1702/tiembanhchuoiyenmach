@@ -27,6 +27,7 @@ export const HELP = {
         "Chọn số ổ mỗi vị. Một ổ Cacao + một ổ Truyền thống tự tính giá combo; hai ổ cùng vị tính giá lẻ.",
         "Bánh tặng: không thu tiền nhưng vẫn trừ nguyên liệu và hộp.",
         "Đơn này kèm gì: chọn số túi, muỗng đưa khách, hoặc tick “Không kèm gì”. App trừ kho và tính vào giá vốn.",
+        "Nhập tên khách để nội dung chuyển khoản có tên, ngày và mã đơn, ví dụ Khang_29/12 000123.",
         "Ship: chọn gói ship (chi phí mỗi chuyến tự trừ vào lãi) hoặc tự nhập; phí ship thu khách ghi riêng.",
         <><b>Chuyển khoản</b>: chốt xong app hiện mã QR để gửi khách. <b>Tiền mặt</b>: ghi đã thu luôn.</>,
         "Thiếu nguyên liệu, hộp, túi hoặc muỗng thì app báo thiếu gì và không tạo đơn.",

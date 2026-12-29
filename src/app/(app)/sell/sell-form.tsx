@@ -56,6 +56,7 @@ export function SellForm({ products, config }: { products: SellProduct[]; config
   const [shipFee, setShipFee] = useState("");
   const [shipCost, setShipCost] = useState("");
   const [method, setMethod] = useState<"bank" | "cash" | "">("");
+  const [customerName, setCustomerName] = useState("");
   const [note, setNote] = useState("");
   const [soldAt, setSoldAt] = useState("");
 
@@ -92,6 +93,7 @@ export function SellForm({ products, config }: { products: SellProduct[]; config
     ship_mode: shipMode,
     ship_fee: fee,
     ship_cost: shipMode === "manual" ? parseVnd(shipCost) || 0 : 0,
+    customer_name: customerName,
     note,
     sold_at: soldAt,
   };
@@ -187,7 +189,12 @@ export function SellForm({ products, config }: { products: SellProduct[]; config
 
         <div className={`${CARD} flex flex-col gap-3`}>
           <label className={LABEL}>
-            Ghi chú (tên khách, địa chỉ...)
+            Tên khách
+            <input value={customerName} onChange={(e) => setCustomerName(e.target.value)} maxLength={60} placeholder="Khang" autoComplete="off" className={INPUT} />
+          </label>
+          <p className="-mt-2 text-sm text-muted">Tên hiện trong nội dung chuyển khoản của mã QR, ví dụ Khang_29/12 000123.</p>
+          <label className={LABEL}>
+            Ghi chú (địa chỉ...)
             <input value={note} onChange={(e) => setNote(e.target.value)} className={INPUT} />
           </label>
           <label className={LABEL}>
