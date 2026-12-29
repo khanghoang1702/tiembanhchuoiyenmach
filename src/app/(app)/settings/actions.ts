@@ -1,27 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { parseVnd } from "@/lib/format";
 import { appUrl, errorText, getPayOS, WEBHOOK_PATH } from "@/lib/payos";
 import type { ActionState } from "@/lib/types";
-
-export async function saveBagSettings(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const bagId = String(formData.get("bag_ingredient_id") ?? "");
-  const max = Number(formData.get("bag_max_loaves"));
-  if (bagId && !z.uuid().safeParse(bagId).success) return { error: "Túi không hợp lệ." };
-  if (!Number.isInteger(max) || max < 1) return { error: "Số ổ mỗi túi phải là số nguyên từ 1." };
-
-  const supabase = await createClient();
-  const { error } = await supabase.from("app_settings").upsert([
-    { key: "bag_ingredient_id", value: bagId || null },
-    { key: "bag_max_loaves", value: max },
-  ]);
-  if (error) return { error: error.message };
-  revalidatePath("/", "layout");
-  return { ok: "Đã lưu." };
-}
 
 export async function addShippingPack(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const price = parseVnd(formData.get("price"));

@@ -22,7 +22,7 @@ Web app quản lý tiệm bánh chuối: nhập lô, giá vốn FIFO, bán, kho,
 - `src/lib/supabase/server.ts`: client theo phiên admin. `admin.ts`: service role, chỉ dùng cho webhook.
 - `supabase/migrations/`: schema, RLS, hàm `consume_fifo`. `0002`: ghi phiên đi chợ, sửa/xóa lô chưa dùng, lưu phiên bản công thức, xem trước giá vốn FIFO (`recipe_breakdown`), view `ingredient_stock`. `0003`: giá combo trong `app_settings` (`combo_price`). `0004`: cấp quyền cho vai trò `authenticated` (dự án Supabase mới không tự cấp). `0005`: bán hàng (`confirm_order`, `cancel_order`, `record_manual_payment`, `loaves_possible`). `0006`: thứ tự FIFO ổn định khi hai lô cùng giờ nhập (cột `stock_batches.seq`). `0007`: thanh toán payOS (`payment_links`, `apply_bank_payment` chỉ service role gọi được, Realtime trên `payments`).
 - Menu dọc bên trái; bấm một dòng bảng để mở bảng chi tiết trượt từ phải (`?id=` trên URL).
-- Trước khi bán: Cài đặt → chọn bao bì làm túi xách, thêm gói ship; Công thức → giá lẻ, giá combo.
+- Trước khi bán: Cài đặt → thêm gói ship; Nguyên liệu → thêm túi, muỗng (loại Bao bì) để chọn ở trang Bán; Công thức → giá lẻ, giá combo.
 
 ## Bật thanh toán payOS
 

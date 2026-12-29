@@ -16,7 +16,7 @@ const orderSchema = z.object({
   singles: z.array(qtyLine),
   gifts: z.array(qtyLine),
   combos: z.number().int().min(0),
-  bags: z.number().int().min(0).nullable(),
+  extras: z.array(z.object({ ingredient_id: z.uuid(), qty: z.number().int().min(0) })),
   ship_mode: z.enum(["none", "pack", "manual"]),
   ship_fee: z.number().int().min(0, "Phí ship không được âm."),
   ship_cost: z.number().int().min(0, "Chi phí ship không được âm."),

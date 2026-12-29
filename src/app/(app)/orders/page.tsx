@@ -197,7 +197,10 @@ async function OrderDetail({ id }: { id: string }) {
         <hr className="my-1 border-line" />
         <Line label="Giá vốn bánh bán" value={`−${formatVnd(Number(o.cogs) - bagCogs)}`} muted />
         {soldDep > 0 && <Line label="· trong đó khấu hao thiết bị" value={formatVnd(soldDep)} muted />}
-        <Line label={`Túi xách (${o.bags_used})`} value={`−${formatVnd(bagCogs)}`} muted />
+        {o.extras.map((x) => (
+          <Line key={x.ingredient_id} label={`${x.name} (${x.qty})`} value={`−${formatVnd(x.cogs)}`} muted />
+        ))}
+        {o.bags_used > 0 && <Line label={`Túi xách (${o.bags_used})`} value={`−${formatVnd(bagCogs)}`} muted />}
         {Number(o.ship_cost) > 0 && <Line label={`Chi phí ship${o.ship_mode === "pack" ? " (gói)" : ""}`} value={`−${formatVnd(o.ship_cost)}`} muted />}
         <Line label="Lãi đơn" value={formatVnd(o.profit)} strong />
         {giftCogs > 0 && <Line label="Giá vốn bánh tặng (tính vào chi phí kỳ)" value={formatVnd(giftCogs)} muted />}
@@ -228,7 +231,7 @@ async function OrderDetail({ id }: { id: string }) {
           submitLabel="Hủy đơn (hoàn kho)"
           pendingLabel="Đang hủy..."
           buttonClass={BTN_DANGER}
-          confirmText={`Hủy đơn #${o.code}? Nguyên liệu, hộp, túi sẽ được hoàn về đúng lô.${o.paid_amount > 0 ? " Đơn đã thu tiền sẽ được đánh dấu cần hoàn tiền tay." : ""}`}
+          confirmText={`Hủy đơn #${o.code}? Nguyên liệu, hộp, túi, muỗng sẽ được hoàn về đúng lô.${o.paid_amount > 0 ? " Đơn đã thu tiền sẽ được đánh dấu cần hoàn tiền tay." : ""}`}
         />
       )}
     </div>

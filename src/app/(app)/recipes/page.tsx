@@ -67,7 +67,7 @@ function ComboCard({ price, items }: { price: number; items: Loaded[] }) {
     <div className={`${CARD} flex flex-col gap-3`}>
       <div>
         <h2 className="text-xl font-bold">Combo</h2>
-        <p className="text-sm text-muted">1 {items.map((i) => i.product.name).join(" + 1 ")}. Chia đều 2 ổ, 2 hộp, 1 túi.</p>
+        <p className="text-sm text-muted">1 {items.map((i) => i.product.name).join(" + 1 ")}. Chia đều 2 ổ, 2 hộp.</p>
       </div>
       <ActionForm action={updateComboPrice} submitLabel="Lưu" buttonClass={BTN_GHOST} className="grid grid-cols-[1fr_auto] items-end gap-2">
         <label className="flex flex-col gap-1 text-sm font-medium text-muted">
@@ -120,7 +120,7 @@ async function Recipes({ searchParams }: { searchParams: SP }) {
         <ComboCard price={Number(combo?.value ?? 0)} items={loaded} />
       </div>
       <p className="-mt-3 text-sm text-muted">
-        Giá vốn theo hàng đang có trong kho{dep ? `, gồm ${formatVnd(dep)} khấu hao thiết bị mỗi ổ` : ""}. Lãi ước tính chưa trừ túi xách và ship.
+        Giá vốn theo hàng đang có trong kho{dep ? `, gồm ${formatVnd(dep)} khấu hao thiết bị mỗi ổ` : ""}. Lãi ước tính chưa trừ túi, muỗng và ship.
         {dep === null && <> Chưa đặt số ổ dự kiến ở trang <Link href="/equipment" className="text-brand">Thiết bị</Link> nên chưa tính được giá vốn.</>}
       </p>
 

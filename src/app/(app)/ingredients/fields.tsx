@@ -33,7 +33,7 @@ export function IngredientFields({ value }: { value?: Partial<Ingredient> }) {
           Loại
           <select name="kind" value={kind} onChange={(e) => changeKind(e.target.value as IngredientKind)} className={INPUT}>
             <option value="ingredient">Nguyên liệu</option>
-            <option value="packaging">Bao bì (hộp, túi)</option>
+            <option value="packaging">Bao bì (hộp, túi, muỗng)</option>
           </select>
         </label>
         <label className={LABEL}>
