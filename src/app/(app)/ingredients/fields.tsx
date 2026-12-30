@@ -7,6 +7,7 @@ import type { Ingredient, IngredientKind } from "@/lib/types";
 const UNIT_GROUPS = [
   { label: "Khối lượng", units: ["g", "kg"] },
   { label: "Thể tích", units: ["ml", "l"] },
+  { label: "Chiều dài", units: ["cm", "m"] },
   { label: "Đếm", units: ["cái", "quả", "hộp", "túi", "gói"] },
 ];
 const ALL_UNITS = UNIT_GROUPS.flatMap((g) => g.units);

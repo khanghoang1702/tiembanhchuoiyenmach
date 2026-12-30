@@ -31,7 +31,7 @@ Web app quản lý tiệm bánh chuối (2 vị: Cacao, Truyền thống). Thay 
 
 ## Bảo mật
 
-Tắt đăng ký Supabase. RLS bật mọi bảng, policy `is_admin()` (so `auth.uid()` với `app_settings.admin_id`). Service role key và khóa payOS chỉ ở server, không bao giờ `NEXT_PUBLIC_`. `.env.local` không commit.
+Tắt đăng ký Supabase. RLS bật mọi bảng, policy `is_admin()` (so `auth.uid()` với `app_settings.admin_id`). Tài khoản chỉ xem (`0013_viewer.sql`): uuid trong `app_settings.viewer_ids`, policy `viewer_read` + trigger `admin_write_only` trên mọi bảng; thêm bảng mới phải thêm cả hai. Server Action dùng service role phải kiểm `is_admin`, không dựa vào việc đọc được dòng. Service role key và khóa payOS chỉ ở server, không bao giờ `NEXT_PUBLIC_`. `.env.local` không commit.
 
 ## Quy ước
 

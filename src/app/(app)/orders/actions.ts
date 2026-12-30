@@ -33,7 +33,9 @@ export async function newPaymentLink(orderId: string, _prev: ActionState, _formD
 
 export async function recheckPayment(orderId: string, _prev: ActionState, _formData: FormData): Promise<ActionState> {
   const supabase = await createClient();
-  // RLS: chỉ admin đọc được đơn. Không đọc được thì không cho dùng quyền service role bên dưới.
+  // Bên dưới dùng service role (bỏ qua RLS) nên phải chắc là admin; tài khoản chỉ xem cũng đọc được đơn.
+  const { data: admin } = await supabase.rpc("is_admin");
+  if (!admin) return { error: "Tài khoản này chỉ được xem, không sửa được." };
   const { data: order } = await supabase.from("orders").select("id").eq("id", orderId).maybeSingle();
   if (!order) return { error: "Không tìm thấy đơn." };
   const res = await recheckPayments(supabase, orderId);
